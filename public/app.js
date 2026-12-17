@@ -55,8 +55,9 @@ function phone(code) {
     if (!Number.isInteger(mine) || ok && mine >= g.names.length) mine = null;
     const ch = ok && mine == null, H = $('hit');
     $('pick').hidden = !ch; H.hidden = $('sw').hidden = !ok || ch; $('pl').hidden = !ok;
-    if (!ok) { $('pm').textContent = live ? 'Waiting for the big screen…' : 'Connecting…'; return; }
+    if (!ok) { $('pt').hidden = true; $('pm').textContent = live ? 'Waiting for the big screen…' : 'Connecting…'; return; }
     $('pl').replaceChildren(...g.tiles.map(x => el('b', x)));
+    const pt = $('pt'); pt.hidden = !(g.ph === 'play' && g.turn >= 0 && g.left > 0); pt.textContent = g.left; pt.className = 'big' + (g.low ? ' low' : '');
     if (ch) { $('pm').textContent = 'Which team are you?'; $('pick').replaceChildren(...g.names.map((n, i) => Btn(n, () => { mine = i; sent = 0; store('team-' + code, i); tell({ t: 'team', team: i }); awake(); draw(); }))); return; }
     const open = g.ph === 'play' && g.turn < 0, out = g.lock.includes(mine), me = g.ph === 'play' && g.turn === mine, was = H.className === 'me';
     $('pm').textContent = g.names[mine] + (g.ph === 'setup' ? '' : ': ' + g.sc[mine] + (g.ref ? ' · ' + g.ref : ''));
@@ -69,10 +70,12 @@ function phone(code) {
 
 // ---------- big screen
 function host() {
-  const fresh = o => ({ ph: 'setup', names: ['Team 1', 'Team 2', 'Team 3', 'Team 4'], sel: START.map(r => V.findIndex(v => v[0] === r)).filter(i => i >= 0), sc: [], deck: [], r: 0, turn: -1, lock: [], up: [], msg: '', ...o });
+  const fresh = o => ({ ph: 'setup', names: ['Team 1', 'Team 2', 'Team 3', 'Team 4'], sel: START.map(r => V.findIndex(v => v[0] === r)).filter(i => i >= 0), clk: 15, sc: [], deck: [], r: 0, turn: -1, lock: [], up: [], msg: '', ...o });
+  let tick = 0, left = 0;
   let key = store('hostkey'), code = store('hostcode'), moved = false, n = [0, 0, 0, 0, 0, 0], tok = Date.now(), hist = [];
   if (!key) { key = Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2, '0')).join(''); store('hostkey', key); }
-  let s = store('game'); if (!s || !s.names || [...s.sel, ...s.deck].some(i => !V[i])) s = fresh();
+  let s = store('game'); if (s && s.clk === undefined) s.clk = 15;
+  if (!s || !s.names || [...s.sel, ...s.deck].some(i => !V[i])) s = fresh();
   const push = () => { hist.push(JSON.stringify(s)); if (hist.length > 60) hist.shift(); };
   const nm = i => s.names[i].trim() || 'Team ' + (i + 1), W = () => V[s.deck[s.r]][1].split(/\s+/);
   const letter = w => (w.match(/[A-Za-z0-9]/) || [w[0]])[0].toUpperCase();
@@ -86,7 +89,7 @@ function host() {
   }, () => stat());
   function share() {
     const on = s.ph !== 'setup' && s.ph !== 'end', w = on ? W() : [];
-    tell({ t: 'g', g: { o: tok, ph: s.ph, names: s.names.map((x, i) => nm(i)), sc: s.sc, turn: s.turn, lock: s.lock, ref: on ? V[s.deck[s.r]][0] : '', msg: s.ph === 'end' ? win() : '', tiles: w.map((x, i) => s.ph !== 'play' || s.up.includes(i) ? x : letter(x)) } });
+    tell({ t: 'g', g: { o: tok, ph: s.ph, names: s.names.map((x, i) => nm(i)), sc: s.sc, turn: s.turn, lock: s.lock, left: tick ? left : 0, low: left <= 3, ref: on ? V[s.deck[s.r]][0] : '', msg: s.ph === 'end' ? win() : '', tiles: w.map((x, i) => s.ph !== 'play' || s.up.includes(i) ? x : letter(x)) } });
   }
   function qr() {
     const url = location.origin + '/j/' + code;
@@ -107,11 +110,19 @@ function host() {
   function take(i) { if (s.ph !== 'play' || s.turn >= 0 || s.lock.includes(i) || i >= s.names.length) return; push(); s.turn = i; s.msg = nm(i) + ' buzzed first! Guess a word'; beep(660, .12); beep(990, .3, 'triangle', .1); draw(); }
   function begin() { s.up = []; s.lock = []; s.msg = ''; s.ph = 'play'; open(); }
   function next() { if (s.r + 1 >= s.deck.length) { s.ph = 'end'; s.turn = -1; [523, 659, 784, 1047].forEach((f, i) => beep(f, .3, 'triangle', i * .14)); } else { s.r++; begin(); } }
-  const again = () => { s = fresh({ names: s.names, sel: s.sel }); };
+  const again = () => { s = fresh({ names: s.names, sel: s.sel, clk: s.clk }); };
+  const halt = () => { clearInterval(tick); tick = 0; };
+  const showClock = () => { const c = $('clock'); c.hidden = !tick; c.textContent = left; c.className = 'big' + (left <= 3 ? ' low' : ''); };
+  function clock(has) {
+    if (!has || !s.clk) { halt(); return showClock(); }
+    if (tick) return showClock();
+    left = s.clk; tick = setInterval(() => { left--; if (left <= 0) { halt(); miss("Time's up!"); return; } if (left <= 3) beep(900, .08); showClock(); share(); }, 1000); showClock();
+  }
   const go = () => { const k = s.sel.length; $('go').disabled = !k; $('go').textContent = k ? `Start with ${k} verse${k > 1 ? 's' : ''}` : 'Pick a verse first'; };
   function setup() {
     $('names').replaceChildren(...s.names.map((x, i) => { const e = el('input', ''); e.id = 'n' + i; e.maxLength = 18; e.value = x; e.setAttribute('aria-label', 'Name of team ' + (i + 1)); e.oninput = () => { s.names[i] = e.value; store('game', s); }; e.onchange = share; return e; }));
     $('list').replaceChildren(...V.map((v, i) => { const l = el('label', ''), c = el('input', ''); c.type = 'checkbox'; c.id = 'v' + i; c.checked = s.sel.includes(i); c.onchange = () => { s.sel = c.checked ? [...s.sel, i] : s.sel.filter(x => x !== i); go(); store('game', s); }; l.append(c, v[0]); return l; }));
+    $('clk').value = s.clk; $('clk').onchange = e => { s.clk = +e.target.value; store('game', s); };
     $('add').disabled = s.names.length > 5; $('rem').disabled = s.names.length < 3; go();
   }
   function draw() {
@@ -128,6 +139,7 @@ function host() {
         if (s.up.length === W().length) { s.ph = 'shown'; s.turn = -1; } else open(); draw();
       }, s.up.includes(i) ? 'up' : ''); b.disabled = u || !has; b.setAttribute('aria-label', u ? x : 'Letter ' + letter(x)); return b;
     }));
+    clock(has); share();
     $('acts').hidden = !p; $('wrong').disabled = $('whole').disabled = !has; $('bon').hidden = p;
     $('bon').replaceChildren(...(p ? [] : [Btn(end ? 'Play again' : s.r + 1 < s.deck.length ? 'Next verse' : 'See the winner', () => { push(); end ? again() : next(); draw(); })]));
     $('adj').replaceChildren(...s.names.map((x, i) => { const d = el('div', ''); d.append(el('span', nm(i)), ...[-1, 1].map(k => Btn(k < 0 ? '−1' : '+1', () => { push(); s.sc[i] += k; draw(); }, 'alt'))); return d; }));
@@ -137,10 +149,11 @@ function host() {
   $('five').onclick = () => { s.sel = V.map((v, i) => [Math.random(), i]).sort((x, y) => x[0] - y[0]).slice(0, 5).map(x => x[1]); draw(); };
   $('all').onclick = () => { s.sel = V.map((v, i) => i); draw(); }; $('clr').onclick = () => { s.sel = []; draw(); };
   $('go').onclick = () => { hist = []; s.deck = [...s.sel]; s.sc = s.names.map(() => 0); s.r = 0; begin(); awake(); draw(); scrollTo(0, 0); };
-  $('wrong').onclick = () => { push(); beep(110, .7, 'sawtooth'); $('x').textContent = 'Nope!'; $('x').hidden = false; setTimeout(() => { $('x').hidden = true; }, 900); s.msg = nm(s.turn) + ' missed.'; s.lock = s.lock.length + 1 >= s.names.length ? [] : [...s.lock, s.turn]; open(); draw(); };
+  function miss(t) { push(); halt(); beep(110, .7, 'sawtooth'); $('x').textContent = t; $('x').hidden = false; setTimeout(() => { $('x').hidden = true; }, 900); s.msg = nm(s.turn) + ' missed.'; s.lock = s.lock.length + 1 >= s.names.length ? [] : [...s.lock, s.turn]; open(); draw(); }
+  $('wrong').onclick = () => miss('Nope!');
   $('whole').onclick = () => { push(); s.sc[s.turn] += 3; s.ph = 'shown'; s.turn = -1; [659, 880, 1175].forEach((f, i) => beep(f, .25, 'triangle', i * .1)); draw(); };
   $('show').onclick = () => { push(); s.ph = 'shown'; s.turn = -1; draw(); };
-  $('undo').onclick = () => { if (hist.length) { s = JSON.parse(hist.pop()); tok = Math.max(Date.now(), tok + 1); draw(); } };
+  $('undo').onclick = () => { if (hist.length) { halt(); s = JSON.parse(hist.pop()); tok = Math.max(Date.now(), tok + 1); draw(); } };
   $('skip').onclick = () => { push(); next(); draw(); }; $('re').onclick = () => { hist = []; again(); draw(); };
   addEventListener('keydown', e => { if (e.target.tagName !== 'INPUT' && /^[1-6]$/.test(e.key)) take(e.key - 1); });
   draw();
