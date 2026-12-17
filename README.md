@@ -4,7 +4,9 @@ A Bible verse party game. The big screen shows the first letters, and each team 
 
 - `/host` is the big screen. It shows the QR code.
 - `/` is where phones can type the game code, if they don't scan.
-- To change the verses, edit `public/verses.js`.
+- To change the built-in verses, edit `public/verses.js`.
+- `/a/CODE` is the host’s answer phone. Its secret link comes from “Connect my answer phone” on the big screen.
+- Other Bible versions come from YouVersion. Set `YVP_APP_KEY` on Render (key from platform.youversion.com).
 
 Run it on a computer: `npm install`, then `npm start`, then open http://localhost:3000/host
 

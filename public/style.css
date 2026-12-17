@@ -25,6 +25,17 @@ h1{font-size:clamp(25px,3.4vw,40px)}h2{font-size:22px;margin-bottom:10px}
 #clk{width:100%;padding:8px 12px;background:var(--bg);color:var(--ink);font:900 17px Nunito,sans-serif;min-height:48px;border:0;border-radius:12px;margin-top:6px}
 #clock{font-size:clamp(48px,8vw,110px);margin-top:6px}#clock.low{color:var(--red)}
 #pt{font-size:clamp(40px,14vw,80px)}#pt.low{color:var(--red)}
+.note{font-size:14px;margin:6px 0 0}
+#ver,#addr{width:100%;padding:8px 12px;background:var(--bg);color:var(--ink);font:900 17px Nunito,sans-serif;min-height:48px;border:0;border-radius:12px}#addf input{flex:1 1 200px}
+#list label .x{margin-left:auto;min-height:36px;padding:2px 10px;font-size:14px}
+#copy{max-width:1500px;margin:0 auto;padding:0 16px 16px;opacity:.8}
+#jq{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:16px}#jq .card{max-width:420px;text-align:center}#jqr svg{width:100%;max-width:300px;height:auto}
+#judge{display:grid;gap:12px;max-width:640px;margin:auto}#jt{font-size:24px}#jclock{font-size:56px;text-align:center}#jclock.low{color:var(--red)}
+#jverse{background:var(--card);border-radius:16px;padding:14px;display:flex;flex-wrap:wrap;gap:6px}
+#jverse button{background:var(--bg);color:var(--ink);padding:6px 10px;font-size:20px;min-height:48px}
+#jverse button.up{background:var(--blue);color:#fff;opacity:1}#jverse button.go{outline:3px dashed var(--ink)}
+#jacts{display:grid;grid-template-columns:1fr 1fr 1fr}#jacts button,#jnext{min-height:64px}#jwrong{background:var(--red)}
+@media(max-width:420px){#jacts{grid-template-columns:1fr 1fr}#jshow{grid-column:1/-1}}
 #names input{width:100%;padding:8px 12px;background:var(--bg);color:var(--ink)}
 #go{width:100%;font-size:21px;min-height:60px;margin-top:16px}
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:4px 12px;margin-top:12px}
@@ -58,3 +69,4 @@ details{margin-top:18px}summary{cursor:pointer;min-height:44px;padding-top:10px}
 #pl{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}#pl b{background:var(--card);border-radius:6px;padding:2px 7px}
 @media(max-width:800px){#setup{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#jcopy{white-space:pre-line}
