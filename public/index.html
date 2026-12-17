@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Crack the verse</title><meta name="description" content="A Bible verse party game with phone buzzers.">
+<meta name="theme-color" content="#ff8a1f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Crack the verse">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Nunito:wght@700;900&display=swap"><link rel="stylesheet" href="/style.css"></head><body><main>
+<header><h1>Crack the verse</h1><span id="st"></span></header>
+<section id="home" hidden><div class="card"><form id="jf"><label for="code">Type the game code from the big screen</label><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Join game</button></form></div>
+<button id="inst" class="alt" hidden>Install the app on this phone</button><p id="ios" hidden>To put it on your iPhone: tap Share, then Add to Home Screen.</p><button id="hostgo" class="alt">This is the big screen</button></section>
+<section id="phone" hidden><div id="pm" class="big" aria-live="polite"></div><div id="pick"></div><button id="hit"></button><div id="pl"></div><button id="sw" class="alt">Change team</button></section>
+<section id="setup" hidden><div class="card"><div class="qr"></div><h2>Teams</h2><div id="names"></div><div class="row"><button id="add" class="alt">Add team</button><button id="rem" class="alt">Remove</button></div><button id="go"></button></div>
+<div class="card"><h2>Verses to play</h2><div class="row"><button id="five" class="alt">Pick 5 at random</button><button id="all" class="alt">All</button><button id="clr" class="alt">Clear</button></div><div id="list"></div></div></section>
+<section id="game" hidden><div id="teams"></div>
+<div class="card"><div id="ref" class="big"></div><div id="msg" aria-live="polite"></div><div id="tiles"></div>
+<div id="acts" class="row"><button id="wrong">Wrong guess</button><button id="whole">Said the whole verse, +3</button><button id="show" class="alt">Show the verse</button></div><div id="bon" class="row"></div></div>
+<details><summary>Host controls, rules and QR code</summary><p>The first team to hit its button gets the turn and guesses one word. Right: tap its letter for 1 point, and the buttons open again. Wrong: that team sits out until another team guesses. Saying the whole verse is worth 3. No phone? Tap a team’s card here, or press its number on a keyboard, to buzz for it.</p>
+<div id="adj"></div><div class="row"><button id="undo" class="alt">Undo</button><button id="skip" class="alt">Skip this verse</button><button id="re" class="alt">Back to setup</button></div><div class="qr" style="margin-top:16px"></div></details></section>
+</main><div id="x" class="big" hidden></div>
+<script src="/verses.js"></script><script src="/qrcode.js"></script><script src="/app.js"></script></body></html>
