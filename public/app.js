@@ -57,16 +57,18 @@ function phone(code) {
     if (!ok) { $('pt').hidden = true; $('pm').textContent = live ? 'Waiting for the big screen…' : 'Connecting…'; return; }
     $('pl').replaceChildren(...g.tiles.map(x => el('b', x)));
     const pt = $('pt'); pt.hidden = !(g.ph === 'play' && g.turn >= 0 && g.left > 0); pt.textContent = g.left; pt.className = 'big' + (g.low ? ' low' : '');
-    if (ch) { $('pm').textContent = 'Which team are you?'; $('pick').replaceChildren(...g.names.map((n, i) => Btn(n, () => { mine = i; sent = 0; store('team-' + code, i); tell({ t: 'team', team: i }); awake(); draw(); }))); return; }
+    if (ch) { $('pm').textContent = 'Which team are you?'; $('pick').replaceChildren(...g.names.map((n, i) => { const pb = Btn(n, () => { mine = i; sent = 0; store('team-' + code, i); tell({ t: 'team', team: i }); awake(); draw(); }); paint(pb, i); pb.style.background = 'var(--tc)'; pb.style.color = 'var(--tt)'; return pb; })); return; }
     const open = g.ph === 'play' && g.turn < 0, out = g.lock.includes(mine), me = g.ph === 'play' && g.turn === mine, was = H.className === 'me';
     $('pm').textContent = g.names[mine] + (g.ph === 'setup' ? '' : ': ' + g.sc[mine] + (g.ref ? ' · ' + g.ref : ''));
-    H.disabled = !open || out || sent === g.o; H.className = me ? 'me' : '';
+    paint(H, mine); H.disabled = !open || out || sent === g.o; H.className = me ? 'me' : '';
     H.textContent = me ? 'Your turn! Say a word' : g.ph === 'setup' ? 'You’re in! Wait for the start' : g.ph === 'end' ? g.msg : g.ph === 'shown' ? 'Wait for the next verse' : open ? out ? 'Sit this one out' : sent === g.o ? 'Buzzed…' : 'BUZZ!' : g.names[g.turn] + ' is up';
     if (me && !was && navigator.vibrate) navigator.vibrate(200);
   }
   draw();
 }
 
+const TC = [['#ff5a5f', '#fff'], ['#3fa9f5', '#fff'], ['#4cc864', '#123'], ['#ffd93d', '#123'], ['#7b5cff', '#fff'], ['#ff9f1c', '#123']];
+const paint = (e, i) => { e.style.setProperty('--tc', TC[i % 6][0]); e.style.setProperty('--tt', TC[i % 6][1]); };
 const NKJV = 'Scripture taken from the New King James Version®. Copyright © 1982 by Thomas Nelson. Used by permission. All rights reserved.';
 const getj = async u => { try { const r = await fetch(u); return await r.json(); } catch (e) { return { ok: false, why: 'error' }; } };
 const rnd = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2, '0')).join('');
@@ -208,7 +210,7 @@ function host() {
     $('setup').hidden = !su; $('game').hidden = su; store('game', s); $('copy').textContent = copyLine();
     if (su) { setup(); share(); return stat(); }
     const top = Math.max(...s.sc);
-    $('teams').replaceChildren(...s.names.map((x, i) => { const b = Btn('', () => take(i), (end ? s.sc[i] === top : has && i === s.turn) ? 'on' : p && s.lock.includes(i) ? 'out' : ''), a = el('span', nm(i)); a.append(el('small', '')); b.append(a, el('span', s.sc[i], 'big')); return b; })); stat();
+    $('teams').replaceChildren(...s.names.map((x, i) => { const b = Btn('', () => take(i), (end ? s.sc[i] === top : has && i === s.turn) ? 'on' : p && s.lock.includes(i) ? 'out' : ''), a = el('span', nm(i)); paint(b, i); a.append(el('small', '')); b.append(a, el('span', s.sc[i], 'big')); return b; })); stat();
     $('ref').textContent = end ? win() : s.list[cur()].ref;
     $('msg').textContent = p ? has ? s.msg : (s.msg ? s.msg + ' ' : '') + 'Hit your button!' : '';
     $('tiles').replaceChildren(...(end ? [] : W()).map((x, i) => {
