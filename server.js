@@ -128,4 +128,5 @@ server.listen(process.env.PORT || 3000, '0.0.0.0', () => {
   if (KEY) yv('/v1/bibles?language_ranges[]=en&fields[]=id&fields[]=abbreviation&fields[]=localized_title&page_size=*')
     .then(d => console.log('YouVersion OK: ' + (d.data || []).length + ' English versions: ' + (d.data || []).map(b => b.abbreviation + '=' + b.id).join(', ')),
       e => console.log('YouVersion check failed: ' + e));
+  if (KEY) yv('/v1/bibles/3034/passages/JHN.3.16?format=text').then(d => console.log('YouVersion verse OK: ' + String(d.content).slice(0, 60)), e => console.log('YouVersion verse failed: ' + e));
 });
