@@ -123,4 +123,9 @@ setInterval(() => {
   for (const ws of wss.clients) { if (!ws.alive) { ws.terminate(); continue; } ws.alive = false; ws.ping(); }
   for (const [c, r] of rooms) if (!r.host && Date.now() - r.t > 2 * 3600e3) { for (const p of [...r.phones, ...r.judges]) p.close(); rooms.delete(c); }
 }, 20000);
-server.listen(process.env.PORT || 3000, '0.0.0.0', () => console.log('Crack the verse is running' + (KEY ? ' with YouVersion' : '')));
+server.listen(process.env.PORT || 3000, '0.0.0.0', () => {
+  console.log('Crack the verse is running' + (KEY ? ' with YouVersion' : ''));
+  if (KEY) yv('/v1/bibles?language_ranges[]=en&fields[]=id&fields[]=abbreviation&fields[]=localized_title&page_size=*')
+    .then(d => console.log('YouVersion OK: ' + (d.data || []).length + ' English versions: ' + (d.data || []).map(b => b.abbreviation + '=' + b.id).join(', ')),
+      e => console.log('YouVersion check failed: ' + e));
+});
